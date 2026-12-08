@@ -1254,9 +1254,14 @@ async function executeGatewayRun(
 
       const stream = nonEmpty(payload.stream) ?? "unknown";
       const data = asRecord(payload.data) ?? {};
+      // A delta event also carries the whole text so far. Log only the delta:
+      // the UI joins deltas, and the full text made the log grow with the
+      // square of the reply.
+      const { text: _cumulativeText, ...deltaOnly } = data;
+      const logData = typeof data.delta === "string" && data.delta.length > 0 ? deltaOnly : data;
       await ctx.onLog(
         "stdout",
-        `[openclaw-gateway:event] run=${runId} stream=${stream} data=${stringifyForLog(data, 8_000)}\n`,
+        `[openclaw-gateway:event] run=${runId} stream=${stream} data=${stringifyForLog(logData, 8_000)}\n`,
       );
 
       if (stream === "assistant") {
