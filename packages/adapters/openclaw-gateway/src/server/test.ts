@@ -239,7 +239,7 @@ export async function testEnvironment(
     if (url.protocol === "ws:" && !isLoopbackHost(url.hostname)) {
       checks.push({
         code: "openclaw_gateway_plaintext_remote_ws",
-        level: "warn",
+        level: /\.svc(\.cluster\.local)?$/i.test(url.hostname) ? "info" : "warn",
         message: "Gateway URL uses plaintext ws:// on a non-loopback host.",
         hint: "Prefer wss:// for remote gateways.",
       });
